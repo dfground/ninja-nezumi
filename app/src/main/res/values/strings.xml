@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">にんじゃねずみ</string>
+    <!-- ホーム画面の名前。全角4文字を超えると「...」で切れる -->
+    <string name="short_name">にんじゃ</string>
 </resources>
