@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 忍者のねずみの顔。108dp の安全領域(中央66dp)に収める -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#8F6543" android:pathData="M26,38 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z M60,38 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z" />
+    <path android:fillColor="#F3B7A2" android:pathData="M31,38 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z M65,38 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z" />
+    <path android:fillColor="#3A3F6B" android:pathData="M27,59 a27,24 0 1,0 54,0 a27,24 0 1,0 -54,0 Z" />
+    <path android:fillColor="#C79A6D" android:pathData="M33,62 a21,17 0 1,0 42,0 a21,17 0 1,0 -42,0 Z" />
+    <path android:fillColor="#FBEEDD" android:pathData="M44,71 a10,7 0 1,0 20,0 a10,7 0 1,0 -20,0 Z" />
+    <path android:fillColor="#EE6C2A" android:pathData="M29,43 L79,43 L80,52 L28,52 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M51,47.5 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" />
+    <path android:fillColor="#2B2320" android:pathData="M42,60 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z M60,60 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z M51,67 a3,2.3 0 1,0 6,0 a3,2.3 0 1,0 -6,0 Z" />
+</vector>
