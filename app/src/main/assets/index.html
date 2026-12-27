@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>にんじゃねずみ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#4b2e63;--deep:#33204a;--ink:#2b2035;--kaki:#ee6c2a;--kakid:#a94410;--paper:#fffdf8;--soft:#ece4f3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.9 sans-serif;word-break:auto-phrase;-webkit-user-select:none;user-select:none;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}rt{font-size:.5em;font-weight:500}
+:focus-visible{outline:4px solid #ffd166;outline-offset:2px}
+main{margin:auto;padding:10px 12px 20px}[hidden]{display:none!important}
+/* 読む画面が1画面に収まるように、高さからも幅を決める */
+#play{max-width:min(720px,max(360px,calc((100vh - 420px)/.65)))}
+#home{max-width:900px;color:#fff}
+h1{color:#fff;font:900 22px/1.5 sans-serif;padding:2px 4px 8px}
+#stage{border-radius:20px;overflow:hidden;line-height:0;background:var(--deep)}
+#stage svg{width:100%;height:auto;display:block}
+.spot{cursor:pointer}.spot circle{fill:transparent}.spot.hint circle{stroke:#fff;stroke-width:4;stroke-dasharray:9 8}.spot.found circle{stroke:#ee6c2a;stroke-width:4}
+#panel{position:relative}
+.card{background:var(--paper);border-radius:20px;margin-top:10px;padding:12px 16px 18px;display:grid;gap:12px}
+.card h2{font-size:21px;font-weight:900;line-height:1.8}
+.book{margin:-26px 6px 0;background:#8a3324;border-radius:10px 10px 14px 14px;padding:8px 8px 12px;box-shadow:0 -6px 18px #0004}
+.leaf{background:linear-gradient(90deg,#e9dfcb,#fffaf0 9%,#fffaf0);border-radius:4px;padding:10px 18px 8px 26px;min-height:304px;display:flex;flex-direction:column;font:500 19px/2.1 serif}
+.leaf p{flex:1;word-break:normal}.leaf small{font-size:14px;line-height:1.6;color:#6d5a48}
+.leaf .turn{align-self:flex-end;background:#e9dfcb;border-radius:22px;min-height:44px;padding:0 20px;font-size:17px;line-height:1.6}
+.go{background:var(--kaki);color:#fff;font-weight:900;font-size:21px;line-height:1.7;min-height:60px;padding:2px 30px 4px;border-radius:30px;box-shadow:0 4px 0 var(--kakid);justify-self:center}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--kakid)}
+.up{display:block;margin:14px auto 0}
+.pick{display:grid;gap:10px}.pick button{background:var(--soft);border:3px solid #a98dc0;border-radius:16px;padding:4px 14px 7px;min-height:58px;font-weight:700;line-height:1.8;text-align:left}
+.pick button.no{opacity:.5;border-style:dashed}
+.notes{display:grid;gap:6px}.notes li{background:var(--soft);border-radius:12px;padding:2px 12px 5px;line-height:1.8;min-height:42px}.notes li.empty{background:none;border:2px dashed #b9a4cb;color:#6d5a7c}
+.say{background:#ffd9bf;border-radius:14px;padding:4px 14px 7px;font-weight:700;line-height:1.8}
+.words{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.words li{background:var(--bg);color:#fff;border-radius:14px;padding:4px 4px 8px;font-weight:900;font-size:17px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#home h1{font-size:clamp(30px,8vw,48px);padding:0}
+.hero{display:flex;align-items:center;gap:12px}.hero svg{flex:none;width:clamp(96px,26vw,170px)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;margin-top:16px}
+.shelf button{color:#fff;border-radius:6px 12px 12px 6px;min-height:176px;padding:12px 10px 12px 20px;font:700 19px/1.8 serif;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;box-shadow:inset 11px 0 0 #00000038,5px 6px 0 #33204a;word-break:auto-phrase}
+.shelf button:active{transform:translateY(3px)}.shelf svg{width:64px}
+#ver{text-align:right;font-size:14px;margin-top:16px}
+#play header{display:flex;align-items:center;gap:12px;padding-bottom:8px}#play h1{padding:0}
+#back{background:var(--paper);width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;padding:0}
+@media(min-width:600px){.leaf{min-height:230px}}
+</style></head><body>
+<main id="home">
+ <div class="hero"><svg viewBox="0 0 150 150" aria-hidden="true" id="logo"></svg><h1>にんじゃ<br>ねずみ</h1></div>
+ <p data-r="{見習|みなら}い{忍者|にんじゃ}のチコは、{本|ほん}が{大好|だいす}き。{本|ほん}を{読|よ}みながら、まわりの{気配|けはい}に{気|き}づけるかな？ {何|なに}か{変|か}わったと{思|おも}ったら、「{顔|かお}を{上|あ}げる」をおそう。"></p>
+ <div class="shelf" id="shelf"></div><p id="ver"></p>
+</main>
+<main id="play" hidden>
+ <header><button id="back" aria-label="もどる"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 4l-8 8l8 8" fill="none" stroke="#4b2e63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="title"></h1></header>
+ <div id="stage"></div><div id="panel" aria-live="polite"></div>
+</main>
+<script src="cases.js"></script><script src="scenes.js"></script>
+<script>
+const rb = s => s.replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+const $ = s => document.querySelector(s);
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const WAIT = 2500, LAST = 5; // めくってから部屋が変わるまでのミリ秒、場面の間に読める最後のページ
+let c, g, timer, hint;
+
+$('#logo').innerHTML = hero();
+document.querySelectorAll('[data-r]').forEach(e => { e.innerHTML = rb(e.dataset.r); });
+$('#shelf').innerHTML = CASES.map((k, i) => `<button data-c="${i}" style="background:${k.color}"><span>${rb(k.book)}</span><svg viewBox="0 0 60 50" aria-hidden="true">${MARKS[k.mark]}</svg></button>`).join('');
+$('#shelf').onclick = e => { const b = e.target.closest('[data-c]'); if (b) open(+b.dataset.c); };
+$('#back').onclick = () => home();
+try { const v = window.Android && Android.getVersion(); if (v) $('#ver').textContent = 'v' + v; } catch (e) {}
+
+function home() { clearTimeout(timer); clearTimeout(hint); g = null; $('#play').hidden = true; $('#home').hidden = false; scrollTo(0, 0); }
+function open(i) {
+  c = CASES[i]; $('#home').hidden = true; $('#play').hidden = false; $('#title').innerHTML = rb(c.book);
+  set({ ph: 'read', page: 0, n: 0, found: [], no: [], msg: '', times: mix(c.times), acts: mix(c.acts) }); scrollTo(0, 0);
+}
+// 端末の戻るボタン。最初の画面なら false を返してアプリを閉じる
+window.appBack = () => { if (!g) return false; home(); return true; };
+
+const stage = (n, mode, spots = '') => { $('#stage').innerHTML = `<svg viewBox="0 0 400 260" role="img" aria-label="ねずみたちの様子" font-family="sans-serif">${scene(c.id, n, mode)}${spots}</svg>`; };
+const card = h => { $('#panel').innerHTML = `<section class="card">${rb(h)}</section>`; };
+const go = (id, t) => `<button class="go" id="${id}">${t}</button>`;
+const on = (id, f) => { $('#' + id).onclick = f; };
+function set(o) { clearTimeout(timer); clearTimeout(hint); g = { ...g, ...o }; VIEW[g.ph](); }
+function ask(title, list, right) {
+  stage(g.n, '');
+  card(`<h2>${title}</h2>${g.msg ? `<p class="say">${g.msg}</p>` : ''}<div class="pick">${list.map((a, i) => `<button class="${g.no.includes(i) ? 'no' : ''}">${a[0]}</button>`).join('')}</div>`);
+  document.querySelectorAll('.pick button').forEach((b, i) => { b.onclick = () => list[i][1] ? set({ no: [...g.no, i], msg: list[i][1] }) : set(right); });
+}
+function book(last, up) {
+  $('#panel').innerHTML = `<section class="book"><div class="leaf"><small>${g.page + 1} / ${c.pages.length}</small><p>${rb(c.pages[g.page])}</p><button class="turn" id="turn">${last ? 'とじる' : 'めくる'}</button></div></section>` + (up ? `<button class="go up" id="up">${rb('{顔|かお}を{上|あ}げる')}</button>` : '');
+}
+const VIEW = {
+  read() {
+    stage(g.n, 'read'); book(false, true);
+    // めくって少したってから、部屋が1段階変わる
+    if (g.n < g.page) timer = setTimeout(() => { g.n = g.page; stage(g.n, 'read'); }, WAIT);
+    on('turn', () => g.page >= LAST ? set({ ph: 'missed', n: 6 }) : set({ n: g.page, page: g.page + 1 }));
+    on('up', () => g.n < 2 ? set({ ph: 'early' }) : set({ ph: 'look', found: [], n: Math.max(g.n, 3) }));
+  },
+  early() {
+    stage(g.n, '');
+    card(g.n ? `<h2>おや？ ${c.early}</h2><p>{何|なに}かが{始|はじ}まるのかも。{気|き}にしながら、{読|よ}んでいよう。</p>${go('ok', '{本|ほん}にもどる')}`
+      : `<h2>まだ、いつもどおり。</h2><p>{本|ほん}を{読|よ}んでいて、だいじょうぶ。</p>${go('ok', '{本|ほん}にもどる')}`);
+    on('ok', () => set({ ph: 'read' }));
+  },
+  missed() {
+    stage(6, '');
+    card(`<h2>${c.missed[0]}</h2><p>${c.missed[1]}</p><p>{忍法|にんぽう}で、{時間|じかん}を{少|すこ}しもどそう。{今度|こんど}は、{本|ほん}の{上|うえ}のほうも、{時々|ときどき}{見|み}てみよう。</p>${go('rewind', '{時間|じかん}をもどす')}`);
+    on('rewind', () => set({ ph: 'read', page: 2, n: 1 }));
+  },
+  look() {
+    const all = g.found.length === c.clues.length;
+    stage(g.n, '', c.clues.map((q, i) => `<g class="spot ${g.found.includes(i) ? 'found' : ''}" data-i="${i}"><circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}"/></g>`).join(''));
+    card(`<h2>${all ? '{手|て}がかりが、そろった。' : 'まわりを{見|み}て、{手|て}がかりを3つさわろう。'}</h2><ul class="notes">${c.clues.map((q, i) => g.found.includes(i) ? `<li>${q[3]}</li>` : '<li class="empty">？</li>').join('')}</ul>${all ? go('next', '{考|かんが}える') : ''}`);
+    if (all) return on('next', () => set({ ph: 'time', no: [], msg: '' }));
+    document.querySelectorAll('.spot').forEach(e => { e.onclick = () => g.found.includes(+e.dataset.i) || set({ found: [...g.found, +e.dataset.i] }); });
+    hint = setTimeout(() => document.querySelectorAll('.spot:not(.found)').forEach(e => e.classList.add('hint')), 10000);
+  },
+  time() { ask('{今|いま}は、{何|なん}の{時間|じかん}？', g.times, { ph: 'act', no: [], msg: '' }); },
+  act() { ask(`${c.actAsk}チコは、{何|なに}をする？`, g.acts, { ph: 'done' }); },
+  done() {
+    stage(7, '');
+    card(`<h2>${c.done}</h2><ul class="words"><li>{顔|かお}を<br>{上|あ}げる</li><li>{何|なん}の<br>{時間|じかん}？</li><li>{何|なに}を<br>する？</li></ul><p>${c.later}</p>${go('more', '{続|つづ}きを{読|よ}む')}`);
+    on('more', () => set({ ph: 'rest' }));
+  },
+  // 場面が終わった後は、変化なしで最後まで読める
+  rest() {
+    const last = g.page === c.pages.length - 1;
+    stage(0, 'read'); book(last, false);
+    on('turn', () => last ? home() : set({ page: g.page + 1 }));
+  },
+};
+</script></body></html>
