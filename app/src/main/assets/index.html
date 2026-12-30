@@ -12,7 +12,7 @@ h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}rt{font-size:.5em;font-weight:5
 :focus-visible{outline:4px solid #ffd166;outline-offset:2px}
 main{margin:auto;padding:10px 12px 20px}[hidden]{display:none!important}
 /* 読む画面が1画面に収まるように、高さからも幅を決める */
-#play{max-width:min(720px,max(360px,calc((100vh - 420px)/.65)))}
+#play{max-width:min(720px,max(360px,calc((100vh - 460px)/.65)))}
 #home{max-width:900px;color:#fff}
 h1{color:#fff;font:900 22px/1.5 sans-serif;padding:2px 4px 8px}
 #stage{border-radius:20px;overflow:hidden;line-height:0;background:var(--deep)}
@@ -22,7 +22,7 @@ h1{color:#fff;font:900 22px/1.5 sans-serif;padding:2px 4px 8px}
 .card{background:var(--paper);border-radius:20px;margin-top:10px;padding:12px 16px 18px;display:grid;gap:12px}
 .card h2{font-size:21px;font-weight:900;line-height:1.8}
 .book{margin:-26px 6px 0;background:#8a3324;border-radius:10px 10px 14px 14px;padding:8px 8px 12px;box-shadow:0 -6px 18px #0004}
-.leaf{background:linear-gradient(90deg,#e9dfcb,#fffaf0 9%,#fffaf0);border-radius:4px;padding:10px 18px 8px 26px;min-height:304px;display:flex;flex-direction:column;font:500 19px/2.1 serif}
+.leaf{background:linear-gradient(90deg,#e9dfcb,#fffaf0 9%,#fffaf0);border-radius:4px;padding:10px 18px 8px 26px;min-height:372px;display:flex;flex-direction:column;font:500 19px/2.1 serif}
 .leaf p{flex:1;word-break:normal}.leaf small{font-size:14px;line-height:1.6;color:#6d5a48}
 .leaf .turn{align-self:flex-end;background:#e9dfcb;border-radius:22px;min-height:44px;padding:0 20px;font-size:17px;line-height:1.6}
 .go{background:var(--kaki);color:#fff;font-weight:900;font-size:21px;line-height:1.7;min-height:60px;padding:2px 30px 4px;border-radius:30px;box-shadow:0 4px 0 var(--kakid);justify-self:center}
@@ -42,7 +42,11 @@ h1{color:#fff;font:900 22px/1.5 sans-serif;padding:2px 4px 8px}
 #ver{text-align:right;font-size:14px;margin-top:16px}
 #play header{display:flex;align-items:center;gap:12px;padding-bottom:8px}#play h1{padding:0}
 #back{background:var(--paper);width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;padding:0}
-@media(min-width:600px){.leaf{min-height:230px}}
+@media(max-width:599px){.leaf{font-size:17px;line-height:1.9;padding:4px 12px 6px 20px}main{padding:6px 12px 8px}#play header{padding-bottom:4px}.up{margin-top:12px}}
+@media(min-width:600px){.leaf{min-height:290px}}
+/* 横向きは、左に部屋、右に本 */
+@media(min-width:900px) and (orientation:landscape){#play{max-width:1240px}#cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}.card{margin-top:0}.book{margin:0}.leaf{min-height:430px}}
+
 </style></head><body>
 <main id="home">
  <div class="hero"><svg viewBox="0 0 150 150" aria-hidden="true" id="logo"></svg><h1>にんじゃ<br>ねずみ</h1></div>
@@ -51,14 +55,15 @@ h1{color:#fff;font:900 22px/1.5 sans-serif;padding:2px 4px 8px}
 </main>
 <main id="play" hidden>
  <header><button id="back" aria-label="もどる"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 4l-8 8l8 8" fill="none" stroke="#4b2e63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="title"></h1></header>
- <div id="stage"></div><div id="panel" aria-live="polite"></div>
+ <div id="cols"><div id="stage"></div><div id="panel" aria-live="polite"></div></div>
 </main>
 <script src="cases.js"></script><script src="scenes.js"></script>
 <script>
 const rb = s => s.replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
 const $ = s => document.querySelector(s);
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const WAIT = 2500, LAST = 5; // めくってから部屋が変わるまでのミリ秒、場面の間に読める最後のページ
+const WAIT = 2500; // めくってから部屋が変わるまでのミリ秒
+const stageAt = p => Math.max(0, Math.min(5, p - c.from)); // そのページで部屋が何段階目まで変わるか
 let c, g, timer, hint;
 
 $('#logo').innerHTML = hero();
@@ -93,8 +98,8 @@ const VIEW = {
   read() {
     stage(g.n, 'read'); book(false, true);
     // めくって少したってから、部屋が1段階変わる
-    if (g.n < g.page) timer = setTimeout(() => { g.n = g.page; stage(g.n, 'read'); }, WAIT);
-    on('turn', () => g.page >= LAST ? set({ ph: 'missed', n: 6 }) : set({ n: g.page, page: g.page + 1 }));
+    if (g.n < stageAt(g.page)) timer = setTimeout(() => { g.n = stageAt(g.page); stage(g.n, 'read'); }, WAIT);
+    on('turn', () => g.page >= c.from + 5 ? set({ ph: 'missed', n: 6 }) : set({ n: stageAt(g.page), page: g.page + 1 }));
     on('up', () => g.n < 2 ? set({ ph: 'early' }) : set({ ph: 'look', found: [], n: Math.max(g.n, 3) }));
   },
   early() {
@@ -105,8 +110,8 @@ const VIEW = {
   },
   missed() {
     stage(6, '');
-    card(`<h2>${c.missed[0]}</h2><p>${c.missed[1]}</p><p>{忍法|にんぽう}で、{時間|じかん}を{少|すこ}しもどそう。{今度|こんど}は、{本|ほん}の{上|うえ}のほうも、{時々|ときどき}{見|み}てみよう。</p>${go('rewind', '{時間|じかん}をもどす')}`);
-    on('rewind', () => set({ ph: 'read', page: 2, n: 1 }));
+    card(`<h2>${c.missed[0]}</h2><p>${c.missed[1]}</p><p>{忍法|にんぽう}で、{時間|じかん}を{少|すこ}しもどそう。{今度|こんど}は、まわりの{様子|ようす}も、{時々|ときどき}{見|み}てみよう。</p>${go('rewind', '{時間|じかん}をもどす')}`);
+    on('rewind', () => set({ ph: 'read', page: c.from + 2, n: 1 }));
   },
   look() {
     const all = g.found.length === c.clues.length;

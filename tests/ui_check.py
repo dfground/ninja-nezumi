@@ -1,5 +1,5 @@
 """画面の確認。実行: python3 tests/ui_check.py [画像の保存先]
-エラーがないこと、見切れないこと、7冊を最後まで遊べることを見る。"""
+エラーがないこと、見切れないこと、14冊を最後まで遊べることを見る。"""
 import functools, http.server, json, os, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -43,6 +43,9 @@ with sync_playwright() as pw:
             t = c["id"]; pg.click(f'[data-c="{i}"]'); look(f"{t}_0", True)
             pg.click("#up"); assert "いつもどおり" in pg.inner_text("#panel"); pg.click("#ok")
             ys = {pg.locator("#up").bounding_box()["y"]}
+            for n in range(c["from"]):  # 変わり始める前
+                pg.click("#turn"); old = pg.inner_html("#stage"); pg.clock.run_for(4000); assert pg.inner_html("#stage") == old
+                look(f"{t}_p{n}", True); ys.add(pg.locator("#up").bounding_box()["y"])
             for n in range(1, 6):
                 pg.click("#turn"); old = pg.inner_html("#stage"); pg.clock.run_for(2400); assert pg.inner_html("#stage") == old
                 pg.clock.run_for(200); assert pg.inner_html("#stage") != old; look(f"{t}_{n}", True)
@@ -56,7 +59,7 @@ with sync_playwright() as pw:
             pick(c["times"], False); look(f"{t}_time"); pick(c["times"], True)
             pick(c["acts"], False); look(f"{t}_act"); pick(c["acts"], True)
             look(f"{t}_done"); pg.click("#more")
-            for n in range(6): assert pg.locator("#up").count() == 0; pg.click("#turn")
+            for n in range(12 - (c["from"] + 3)): assert pg.locator("#up").count() == 0; pg.click("#turn")
             assert "おしまい" in pg.inner_text(".leaf") and pg.inner_text("#turn") == "とじる"; pg.click("#turn")
             assert pg.is_visible("#home")
         # 戻るボタン。読んでいる途中で戻っても、後から絵が変わらない

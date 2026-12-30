@@ -6,13 +6,16 @@ const ruby = (t, w) => {
   const rest = t.replace(/\{[^|{}]+\|[ぁ-んー]+\}/g, '');
   assert(!/[一-龠々{}|]/.test(rest), `ふりがながない: ${w} ${rest}`);
 };
-assert.strictEqual(CASES.length, 7);
+assert.strictEqual(CASES.length, 14);
 assert.strictEqual(CASES.filter(c => c.free).length, 1);
-assert.strictEqual(new Set(CASES.map(c => c.id)).size, 7);
+assert.strictEqual(new Set(CASES.map(c => c.id)).size, 14);
 for (const c of CASES) {
   assert(SCENES[c.id] && MARKS[c.mark], c.id);
-  assert.strictEqual(c.pages.length, 9, c.id);
-  assert(c.pages[8].endsWith('おしまい。'), c.id);
+  assert.strictEqual(c.pages.length, 12, c.id);
+  assert(c.pages[11].endsWith('おしまい。'), c.id);
+  const len = c.pages.map(p => p.replace(/\{([^|]+)\|[^}]+\}/g, '$1').length), sum = len.reduce((a, b) => a + b);
+  assert(sum >= 1300 && sum <= 1600 && Math.max(...len) <= 140, `お話の長さ: ${c.id} ${sum} ${Math.max(...len)}`);
+  assert(c.from >= 1 && c.from <= 4, c.id);
   assert.strictEqual(c.clues.length, 3, c.id);
   for (const [x, y, r] of c.clues) assert(r >= 28 && x > 0 && x < 400 && y > 0 && y < 260, c.id);
   for (const list of [c.times, c.acts]) {
